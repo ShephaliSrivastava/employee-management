@@ -2,19 +2,20 @@
 https://docs.nestjs.com/controllers#controllers
 */
 
-import { Get, Controller, Param, Post, Body, Put, Delete } from '@nestjs/common';
+import { Get, Controller, Param, Post, Body, Put, Delete, Query } from '@nestjs/common';
 import { EmployeeService } from './employee.service.js';
 import { CreateEmployeeDTO } from './dto/create-employee.dto.js';
 import { UpdateEmployeeDTO } from './dto/employee.dto.js';
+import type { IPagination } from '../shared/interfaces/pagination.interface.js';
 
 @Controller('employee')
 export class EmployeeController {  
     constructor(private readonly employeeService: EmployeeService) {}
 
     @Get('/')  
-    getAllEmployees() {
-        return this.employeeService.getAllEmployees();
-    }  
+    getAllEmployees(@Query() query: IPagination) {
+        return this.employeeService.getAllEmployees(query);
+    }
 
     @Get(':id')  
     getEmployeeById(@Param('id') id: string) {

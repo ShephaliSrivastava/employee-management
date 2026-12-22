@@ -2,13 +2,21 @@
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateEmployeeDTO } from './dto/create-employee.dto.js';
 import { UpdateEmployeeDTO } from './dto/employee.dto.js';
+import { IPagination } from '../shared/interfaces/pagination.interface.js';
 
 @Injectable()
 export class EmployeeService {
     constructor(private readonly prisma: PrismaService) {}
 
-    getAllEmployees() {
-        return this.prisma.employee.findMany();
+    async getAllEmployees(filterObject?: IPagination) {
+        const page = Math.max(filterObject?.pageNumber ?? 1, 1);
+        const size = Number(filterObject?.pageSize);
+
+        return await this.prisma.employee.findMany({
+            skip: size ? (page - 1) * size : undefined,
+            take: size,
+            orderBy: filterObject?.sortBy ? { [filterObject.sortBy]: filterObject.sortOrder || 'asc' } : undefined,
+        });  
     }
 
     async getEmployeeById(id: string) {
@@ -21,8 +29,8 @@ export class EmployeeService {
         return employee;
     }
 
-    createEmployee(employee: CreateEmployeeDTO) {
-        return this.prisma.employee.create({ data: employee });
+    async createEmployee(employee: CreateEmployeeDTO) {
+        return await this.prisma.employee.create({ data: employee });
     }  
 
     async updateEmployee(employee: UpdateEmployeeDTO) {
@@ -32,7 +40,7 @@ export class EmployeeService {
             throw new NotFoundException(`Employee with ID ${employee.id} not found`);
         }
 
-        return this.prisma.employee.update({
+        return await this.prisma.employee.update({
             where: { id: employee.id },
             data: employee,
         });
@@ -45,6 +53,6 @@ export class EmployeeService {
             throw new NotFoundException(`Employee with ID ${id} not found`);
         }
 
-        return this.prisma.employee.delete({ where: { id: id } });
+        return await this.prisma.employee.delete({ where: { id: id } });
     }
 }  
