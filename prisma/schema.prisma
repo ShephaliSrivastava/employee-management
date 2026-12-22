@@ -1,0 +1,29 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model Department {
+  id        String     @id @default(uuid()) @db.Char(36)
+  name      String     @unique
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  employees Employee[]
+}
+
+model Employee {
+  id           String     @id @default(uuid()) @db.Char(36)
+  firstName    String
+  lastName     String
+  email        String     @unique
+  salary       Float
+  departmentId String?    @db.Char(36)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  department   Department? @relation(fields: [departmentId], references: [id], map: "employee_departmentId_fkey")
+}
+
