@@ -3,4 +3,5 @@ export interface IPagination {
     pageSize?: number;
     sortBy?: string;
     sortOrder?: 'asc' | 'desc';
+    search?: string;
 }
