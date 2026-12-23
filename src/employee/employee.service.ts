@@ -6,17 +6,28 @@ import { IPagination } from '../shared/interfaces/pagination.interface.js';
 
 @Injectable()
 export class EmployeeService {
-    constructor(private readonly prisma: PrismaService) {}
+    constructor(private readonly prisma: PrismaService) { }
 
     async getAllEmployees(filterObject?: IPagination) {
         const page = Math.max(filterObject?.pageNumber ?? 1, 1);
         const size = Number(filterObject?.pageSize);
-
+        const search = filterObject?.search ? filterObject.search.toLowerCase() : undefined;
+        const whereClause = search
+            ? {
+                OR: [
+                    { firstName: { contains: search } },
+                    { lastName: { contains: search } },
+                    { email: { contains: search } },
+                    { salary: Number.isFinite(Number(search)) ? Number(search) : undefined, },
+                ],
+            }
+            : undefined;
         return await this.prisma.employee.findMany({
             skip: size ? (page - 1) * size : undefined,
             take: size,
             orderBy: filterObject?.sortBy ? { [filterObject.sortBy]: filterObject.sortOrder || 'asc' } : undefined,
-        });  
+            where: whereClause,
+        });
     }
 
     async getEmployeeById(id: string) {
@@ -31,7 +42,7 @@ export class EmployeeService {
 
     async createEmployee(employee: CreateEmployeeDTO) {
         return await this.prisma.employee.create({ data: employee });
-    }  
+    }
 
     async updateEmployee(employee: UpdateEmployeeDTO) {
         const existingEmployee = await this.prisma.employee.findUnique({ where: { id: employee.id } });
@@ -44,7 +55,7 @@ export class EmployeeService {
             where: { id: employee.id },
             data: employee,
         });
-    }  
+    }
 
     async deleteEmployee(id: string) {
         const existingEmployee = await this.prisma.employee.findUnique({ where: { id: id } });
